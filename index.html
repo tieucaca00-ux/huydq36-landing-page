@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Viettel – Báo Cáo Ảnh Hưởng Thời Tiết & Phân Bổ Nguồn Dự Phòng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --red: #E3000F;
+    --red-dark: #B5000C;
+    --red-light: #FF1A27;
+    --charcoal: #1A1A1A;
+    --mid: #3D3D3D;
+    --muted: #6B6B6B;
+    --light: #F4F4F4;
+    --lighter: #FAFAFA;
+    --white: #FFFFFF;
+    --gold: #C8960C;
+    --silver: #8C9BAB;
+    --green: #1E8B3D;
+    --amber: #D97706;
+    --danger: #DC2626;
+    --font-head: 'Barlow Condensed', sans-serif;
+    --font-body: 'Be Vietnam Pro', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--white);
+    color: var(--charcoal);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--light); }
+  ::-webkit-scrollbar-thumb { background: var(--red); border-radius: 3px; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(26,26,26,0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 3px solid var(--red);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none;
+  }
+
+  .nav-logo-badge {
+    width: 40px; height: 40px;
+    background: var(--red);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-size: 18px; font-weight: 900;
+    color: #fff;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+  }
+
+  .nav-logo-text {
+    font-family: var(--font-head);
+    font-size: 20px; font-weight: 800;
+    color: #fff; letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .nav-logo-sub {
+    font-size: 10px; font-weight: 400;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+
+  .nav-links a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 13px; font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--red-light); }
+
+  .nav-cta {
+    background: var(--red);
+    color: #fff !important;
+    padding: 8px 20px;
+    border-radius: 4px;
+    font-weight: 700 !important;
+    transition: background 0.2s !important;
+  }
+
+  .nav-cta:hover { background: var(--red-dark) !important; color: #fff !important; }
+
+  .nav-hamburger {
+    display: none;
+    flex-direction: column; gap: 5px; cursor: pointer;
+    padding: 4px;
+  }
+  .nav-hamburger span {
+    display: block; width: 24px; height: 2px; background: #fff;
+    transition: 0.3s;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    background: var(--charcoal);
+    display: flex; align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding-top: 64px;
+  }
+
+  .hero-bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(227,0,15,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(227,0,15,0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: gridDrift 20s linear infinite;
+  }
+
+  @keyframes gridDrift {
+    from { background-position: 0 0; }
+    to   { background-position: 48px 48px; }
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(227,0,15,0.18) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    pointer-events: none;
+  }
+
+  .hero-glow-2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(227,0,15,0.10) 0%, transparent 70%);
+    bottom: 50px; left: -50px;
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative; z-index: 2;
+    max-width: 1200px; margin: 0 auto;
+    padding: 80px 2rem;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: center;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(227,0,15,0.15);
+    border: 1px solid rgba(227,0,15,0.4);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 11px; font-weight: 700;
+    color: #FF6B75; letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--red-light);
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(36px, 5vw, 62px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: #fff;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .hero h1 span { color: var(--red-light); }
+
+  .hero-subtitle {
+    font-size: 16px; color: rgba(255,255,255,0.55);
+    margin-bottom: 32px;
+    font-weight: 300; line-height: 1.7;
+    max-width: 480px;
+  }
+
+  .hero-btns {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: #fff; border: none;
+    padding: 14px 32px; border-radius: 6px;
+    font-family: var(--font-body);
+    font-size: 14px; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+
+  .btn-primary:hover {
+    background: var(--red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(227,0,15,0.35);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 14px 32px; border-radius: 6px;
+    font-family: var(--font-body);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+
+  .btn-outline:hover {
+    border-color: rgba(255,255,255,0.6);
+    color: #fff;
+  }
+
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; overflow: hidden;
+  }
+
+  .hero-stat {
+    background: rgba(255,255,255,0.03);
+    padding: 20px 16px; text-align: center;
+  }
+
+  .hero-stat-num {
+    font-family: var(--font-head);
+    font-size: 34px; font-weight: 900;
+    color: var(--red-light);
+    line-height: 1;
+    display: block;
+  }
+
+  .hero-stat-label {
+    font-size: 11px; color: rgba(255,255,255,0.4);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* Hero right – visual panel */
+  .hero-panel {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-panel::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--red), #FF6B75, var(--red));
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+  }
+
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+  }
+
+  .hero-panel-title {
+    font-size: 11px; font-weight: 700;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .panel-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .panel-row:last-child { border-bottom: none; }
+
+  .panel-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+
+  .panel-icon.red { background: rgba(227,0,15,0.15); }
+  .panel-icon.green { background: rgba(30,139,61,0.15); }
+  .panel-icon.amber { background: rgba(217,119,6,0.15); }
+
+  .panel-label {
+    font-size: 13px; color: rgba(255,255,255,0.7);
+    flex: 1;
+  }
+
+  .panel-value {
+    font-family: var(--font-head);
+    font-size: 20px; font-weight: 800;
+    color: #fff;
+  }
+
+  .panel-badge {
+    font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 100px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .badge-danger { background: rgba(220,38,38,0.2); color: #F87171; }
+  .badge-ok { background: rgba(30,139,61,0.2); color: #4ADE80; }
+  .badge-warn { background: rgba(217,119,6,0.2); color: #FCD34D; }
+
+  /* ─── SECTION BASE ─── */
+  section { padding: 96px 0; }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .section-eyebrow {
+    font-size: 11px; font-weight: 700;
+    color: var(--red);
+    letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: var(--font-head);
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--charcoal);
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    font-size: 16px; color: var(--muted);
+    max-width: 560px; line-height: 1.7;
+  }
+
+  /* ─── SOCIAL PROOF ─── */
+  .social-proof {
+    background: var(--charcoal);
+    padding: 48px 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .social-proof-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 2rem;
+    display: flex; flex-wrap: wrap;
+    gap: 32px 64px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sp-label {
+    font-size: 12px; font-weight: 600;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 2px; text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .sp-items {
+    display: flex; flex-wrap: wrap; gap: 40px; align-items: center;
+    flex: 1;
+  }
+
+  .sp-item {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+
+  .sp-num {
+    font-family: var(--font-head);
+    font-size: 32px; font-weight: 900;
+    color: #fff; line-height: 1;
+  }
+
+  .sp-num span { color: var(--red-light); }
+
+  .sp-text {
+    font-size: 11px; color: rgba(255,255,255,0.4);
+    text-transform: uppercase; letter-spacing: 1px;
+    max-width: 120px; line-height: 1.3;
+  }
+
+  .sp-divider {
+    width: 1px; height: 48px; background: rgba(255,255,255,0.08);
+  }
+
+  /* ─── VALUE PROPOSITION ─── */
+  .value-prop { background: var(--lighter); }
+
+  .vp-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 24px; margin-top: 56px;
+  }
+
+  .vp-card {
+    background: var(--white);
+    border: 1px solid rgba(0,0,0,0.07);
+    border-radius: 14px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+
+  .vp-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.1);
+  }
+
+  .vp-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: var(--red);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .vp-card:hover::after { transform: scaleX(1); }
+
+  .vp-icon {
+    width: 52px; height: 52px; border-radius: 12px;
+    background: rgba(227,0,15,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; margin-bottom: 20px;
+  }
+
+  .vp-card h3 {
+    font-family: var(--font-head);
+    font-size: 20px; font-weight: 800;
+    color: var(--charcoal);
+    margin-bottom: 10px;
+  }
+
+  .vp-card p {
+    font-size: 14px; color: var(--muted); line-height: 1.65;
+  }
+
+  /* ─── HOW IT WORKS ─── */
+  .how-it-works { background: var(--white); }
+
+  .hiw-header {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: start;
+    margin-bottom: 64px;
+  }
+
+  .hiw-steps {
+    display: flex; flex-direction: column; gap: 0;
+  }
+
+  .hiw-step {
+    display: flex; gap: 20px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--light);
+    position: relative;
+  }
+
+  .hiw-step:last-child { border-bottom: none; }
+
+  .hiw-num {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--red); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-size: 18px; font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .hiw-content h4 {
+    font-size: 16px; font-weight: 700;
+    color: var(--charcoal); margin-bottom: 6px;
+  }
+
+  .hiw-content p {
+    font-size: 14px; color: var(--muted); line-height: 1.6;
+  }
+
+  .hiw-visual {
+    background: var(--light);
+    border-radius: 16px; padding: 32px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  .hiw-visual-title {
+    font-size: 12px; font-weight: 700;
+    color: var(--muted); letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Priority matrix table */
+  .matrix-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .matrix-table th {
+    background: var(--charcoal);
+    color: #fff; padding: 10px 12px;
+    text-align: left; font-weight: 700;
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .matrix-table th:first-child { border-radius: 8px 0 0 0; }
+  .matrix-table th:last-child  { border-radius: 0 8px 0 0; }
+
+  .matrix-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    color: var(--mid);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .matrix-table tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
+  .matrix-table .group-label { font-weight: 700; color: var(--charcoal); }
+
+  /* ─── DEMO / DATA ─── */
+  .demo { background: var(--charcoal); }
+
+  .demo .section-title { color: #fff; }
+  .demo .section-desc { color: rgba(255,255,255,0.5); }
+  .demo .section-eyebrow { color: #FF6B75; }
+
+  .demo-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 24px; margin-top: 56px;
+  }
+
+  .demo-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 28px;
+  }
+
+  .demo-card-title {
+    font-size: 12px; font-weight: 700;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  /* Battery bar viz */
+  .battery-viz { display: flex; flex-direction: column; gap: 16px; }
+
+  .bv-row { display: flex; flex-direction: column; gap: 6px; }
+
+  .bv-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: rgba(255,255,255,0.55);
+  }
+
+  .bv-label strong { color: #fff; font-weight: 700; }
+
+  .bv-bar {
+    height: 14px; background: rgba(255,255,255,0.08);
+    border-radius: 100px; overflow: hidden;
+  }
+
+  .bv-fill {
+    height: 100%; border-radius: 100px;
+    transition: width 1s ease;
+  }
+
+  .bv-fill.ok { background: linear-gradient(90deg, #1E8B3D, #4ADE80); }
+  .bv-fill.warn { background: linear-gradient(90deg, #D97706, #FCD34D); }
+  .bv-fill.danger { background: linear-gradient(90deg, var(--red), #FF6B75); }
+
+  /* Donut charts */
+  .donut-row {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    justify-content: space-around;
+  }
+
+  .donut-item { text-align: center; }
+
+  .donut-svg { display: block; margin: 0 auto 8px; }
+
+  .donut-label {
+    font-size: 11px; color: rgba(255,255,255,0.4);
+    max-width: 80px; line-height: 1.3;
+    margin: 0 auto;
+  }
+
+  .donut-label strong {
+    display: block; font-family: var(--font-head);
+    font-size: 22px; font-weight: 900;
+    color: #fff; line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  /* Stat callout */
+  .stat-callout {
+    text-align: center; padding: 20px;
+  }
+
+  .stat-big {
+    font-family: var(--font-head);
+    font-size: 80px; font-weight: 900;
+    line-height: 1; color: #fff;
+    letter-spacing: -2px;
+  }
+
+  .stat-big span { color: var(--red-light); }
+
+  .stat-desc {
+    font-size: 15px; color: rgba(255,255,255,0.5);
+    margin-top: 8px; line-height: 1.5;
+  }
+
+  .stat-badges {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; margin-top: 20px;
+  }
+
+  .stat-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; padding: 8px 14px;
+    font-size: 12px; color: rgba(255,255,255,0.6);
+  }
+
+  .stat-badge svg { flex-shrink: 0; }
+
+  /* ─── TESTIMONIALS ─── */
+  .testimonials { background: var(--lighter); }
+
+  .testi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 24px; margin-top: 56px;
+  }
+
+  .testi-card {
+    background: var(--white);
+    border: 1px solid rgba(0,0,0,0.07);
+    border-radius: 14px; padding: 28px;
+    position: relative;
+  }
+
+  .testi-quote {
+    font-size: 40px; line-height: 1;
+    color: var(--red); margin-bottom: 12px;
+    font-family: Georgia, serif;
+  }
+
+  .testi-text {
+    font-size: 14px; color: var(--mid);
+    line-height: 1.7; margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .testi-author {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .testi-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--red);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #fff; font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .testi-name { font-size: 13px; font-weight: 700; color: var(--charcoal); }
+  .testi-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ─── PRICING / INVESTMENT ─── */
+  .pricing { background: var(--white); }
+
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 24px; margin-top: 56px;
+  }
+
+  .pricing-card {
+    border: 2px solid rgba(0,0,0,0.08);
+    border-radius: 16px; padding: 32px 28px;
+    position: relative; transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .pricing-card.featured {
+    border-color: var(--red);
+    box-shadow: 0 0 0 4px rgba(227,0,15,0.08);
+  }
+
+  .featured-badge {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--red);
+    color: #fff; font-size: 11px; font-weight: 700;
+    padding: 4px 16px; border-radius: 100px;
+    letter-spacing: 1px; text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .pricing-tier {
+    font-size: 11px; font-weight: 700;
+    color: var(--muted); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+
+  .pricing-card h3 {
+    font-family: var(--font-head);
+    font-size: 24px; font-weight: 900;
+    color: var(--charcoal); margin-bottom: 6px;
+  }
+
+  .pricing-card .price {
+    font-family: var(--font-head);
+    font-size: 44px; font-weight: 900;
+    color: var(--red); line-height: 1;
+    margin: 16px 0 4px;
+  }
+
+  .pricing-card .price-unit {
+    font-size: 13px; font-weight: 400;
+    color: var(--muted); margin-bottom: 24px;
+  }
+
+  .pricing-features {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .pricing-features li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; color: var(--mid); line-height: 1.5;
+  }
+
+  .pricing-features li::before {
+    content: '✓';
+    color: var(--green); font-weight: 800;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* ─── FAQ ─── */
+  .faq { background: var(--lighter); }
+
+  .faq-list {
+    max-width: 760px; margin: 48px auto 0;
+    display: flex; flex-direction: column; gap: 0;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .faq-q {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 0; cursor: pointer;
+    font-size: 15px; font-weight: 600;
+    color: var(--charcoal);
+    gap: 16px; user-select: none;
+  }
+
+  .faq-q:hover { color: var(--red); }
+
+  .faq-icon {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--light);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 16px;
+    transition: transform 0.3s, background 0.3s;
+    color: var(--muted);
+  }
+
+  .faq-item.open .faq-icon {
+    transform: rotate(45deg);
+    background: var(--red); color: #fff;
+  }
+
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+    font-size: 14px; color: var(--muted); line-height: 1.7;
+  }
+
+  .faq-item.open .faq-a {
+    max-height: 200px;
+    padding-bottom: 20px;
+  }
+
+  /* ─── CTA ─── */
+  .cta-section {
+    background: var(--red);
+    position: relative; overflow: hidden;
+    padding: 96px 0;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .cta-inner {
+    position: relative; z-index: 2;
+    text-align: center; max-width: 700px; margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .cta-inner h2 {
+    font-family: var(--font-head);
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 900; color: #fff;
+    line-height: 1.1; margin-bottom: 16px;
+    letter-spacing: -0.5px;
+  }
+
+  .cta-inner p {
+    font-size: 17px; color: rgba(255,255,255,0.75);
+    margin-bottom: 40px; line-height: 1.65;
+  }
+
+  .cta-buttons {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+  }
+
+  .btn-white {
+    background: #fff; color: var(--red);
+    padding: 16px 36px; border-radius: 6px;
+    font-family: var(--font-body);
+    font-size: 15px; font-weight: 800;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 2px solid transparent;
+  }
+
+  .btn-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.2);
+  }
+
+  .btn-ghost-white {
+    background: transparent; color: #fff;
+    padding: 16px 36px; border-radius: 6px;
+    font-family: var(--font-body);
+    font-size: 15px; font-weight: 700;
+    text-decoration: none;
+    border: 2px solid rgba(255,255,255,0.5);
+    transition: border-color 0.2s, background 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+
+  .btn-ghost-white:hover {
+    border-color: #fff;
+    background: rgba(255,255,255,0.1);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #111; color: rgba(255,255,255,0.5);
+    padding: 64px 0 32px;
+  }
+
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 2rem;
+  }
+
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px; margin-bottom: 48px;
+  }
+
+  .footer-brand-name {
+    font-family: var(--font-head);
+    font-size: 24px; font-weight: 900;
+    color: #fff; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .footer-brand-name .dot { color: var(--red); }
+
+  .footer-brand-desc {
+    font-size: 13px; line-height: 1.7;
+    max-width: 280px;
+  }
+
+  .footer-col h4 {
+    font-size: 12px; font-weight: 700;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 10px; }
+  .footer-col a {
+    color: rgba(255,255,255,0.4);
+    text-decoration: none; font-size: 13px;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--red-light); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+    font-size: 12px;
+  }
+
+  .footer-bottom a {
+    color: rgba(255,255,255,0.3); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-bottom a:hover { color: var(--red-light); }
+
+  .viettel-flag {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+
+  /* ─── UTILITY ─── */
+  .text-center { text-align: center; }
+  .text-center .section-desc { margin: 0 auto; }
+
+  .mt-4 { margin-top: 1rem; }
+  .mt-6 { margin-top: 1.5rem; }
+
+  /* ─── ANIMATIONS ─── */
+  .fade-up {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible {
+    opacity: 1; transform: translateY(0);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+    .hero-panel { display: none; }
+    .vp-grid { grid-template-columns: 1fr; gap: 16px; }
+    .hiw-header { grid-template-columns: 1fr; gap: 40px; }
+    .demo-grid { grid-template-columns: 1fr; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .sp-items { gap: 24px; }
+  }
+
+  @media (max-width: 640px) {
+    section { padding: 72px 0; }
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+    .nav-links.open {
+      display: flex; flex-direction: column;
+      position: fixed; top: 64px; left: 0; right: 0;
+      background: var(--charcoal);
+      padding: 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      gap: 20px;
+    }
+    .hero-stats { grid-template-columns: 1fr 1fr; }
+    .hero-stats .hero-stat:last-child { grid-column: 1/-1; }
+    .social-proof-inner { flex-direction: column; align-items: flex-start; }
+    .footer-top { grid-template-columns: 1fr; }
+    .footer-bottom { flex-direction: column; text-align: center; }
+    .donut-row { gap: 16px; }
+    .stat-big { font-size: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ NAV ═══════════════════════════════ -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-badge">V</div>
+    <div>
+      <div class="nav-logo-text">VIETTEL</div>
+      <div class="nav-logo-sub">Network Infrastructure</div>
+    </div>
+  </a>
+
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#boi-canh">Bối Cảnh</a></li>
+    <li><a href="#hien-trang">Hiện Trạng</a></li>
+    <li><a href="#giai-phap">Giải Pháp</a></li>
+    <li><a href="#lo-trinh">Lộ Trình</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#lien-he" class="nav-cta">Liên Hệ</a></li>
+  </ul>
+
+  <div class="nav-hamburger" id="hamburger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow-2"></div>
+
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag">Báo cáo kỹ thuật 2020</div>
+      <h1>
+        Bảo Vệ Mạng Lưới<br />
+        <span>Trước Thời Tiết</span><br />
+        Khắc Nghiệt
+      </h1>
+      <p class="hero-subtitle">
+        Phân tích toàn diện ảnh hưởng của nắng nóng, mưa bão đến hạ tầng viễn thông
+        và chiến lược phân bổ nguồn dự phòng cho mùa 2020.
+      </p>
+
+      <div class="hero-btns">
+        <a href="#giai-phap" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Xem Giải Pháp
+        </a>
+        <a href="#hien-trang" class="btn-outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Hiện Trạng Mạng Lưới
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-num">1.768</span>
+          <div class="hero-stat-label">Vị trí UT2 gián đoạn</div>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">768</span>
+          <div class="hero-stat-label">Tủ nguồn yếu UT1</div>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">100%</span>
+          <div class="hero-stat-label">Mục tiêu thông suốt 2020</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right panel -->
+    <div class="hero-panel">
+      <div class="hero-panel-title">Tình Trạng Hiện Tại</div>
+
+      <div class="panel-row">
+        <div class="panel-icon green">🔋</div>
+        <div class="panel-label">Ắc quy Tổng trạm Tỉnh</div>
+        <div>
+          <div class="panel-value">80%</div>
+          <span class="panel-badge badge-ok">An toàn</span>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <div class="panel-icon amber">🔋</div>
+        <div class="panel-label">Ắc quy Trạm Trục</div>
+        <div>
+          <div class="panel-value">61%</div>
+          <span class="panel-badge badge-warn">Rủi ro</span>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <div class="panel-icon red">🔋</div>
+        <div class="panel-label">Ắc quy Tổng trạm Huyện</div>
+        <div>
+          <div class="panel-value">47%</div>
+          <span class="panel-badge badge-danger">Báo động!</span>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <div class="panel-icon green">⚡</div>
+        <div class="panel-label">MFĐ Tổng trạm Tỉnh</div>
+        <div>
+          <div class="panel-value">100%</div>
+          <span class="panel-badge badge-ok">Đủ máy</span>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <div class="panel-icon amber">⚡</div>
+        <div class="panel-label">MFĐ Trạm Huyện</div>
+        <div>
+          <div class="panel-value">91%</div>
+          <span class="panel-badge badge-warn">79 lưu động</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ SOCIAL PROOF ═══════════════════════════════ -->
+<div class="social-proof" id="boi-canh">
+  <div class="social-proof-inner">
+    <div class="sp-label">Số liệu<br/>thực tế 2019</div>
+    <div class="sp-divider"></div>
+    <div class="sp-items">
+      <div class="sp-item">
+        <span class="sp-num">Tháng <span>5–11</span></span>
+        <span class="sp-text">Nắng nóng diễn biến phức tạp</span>
+      </div>
+      <div class="sp-item">
+        <span class="sp-num"><span>692</span></span>
+        <span class="sp-text">Tủ Huyện backup &lt;3h cần đầu tư</span>
+      </div>
+      <div class="sp-item">
+        <span class="sp-num"><span>306</span></span>
+        <span class="sp-text">Tủ rất yếu &lt;2h (15%)</span>
+      </div>
+      <div class="sp-item">
+        <span class="sp-num"><span>227</span></span>
+        <span class="sp-text">MFĐ mới giải ngân 2020</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ VALUE PROP ═══════════════════════════════ -->
+<section class="value-prop" id="muc-tieu">
+  <div class="container">
+    <div class="section-eyebrow">Mục Đích & Yêu Cầu</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start">
+      <div>
+        <h2 class="section-title">Tại Sao Cần Hành Động Ngay?</h2>
+        <p class="section-desc">
+          Năm 2019, nắng nóng đỉnh điểm tháng 7–8 kết hợp mưa bão kéo dài gây mất điện diện rộng,
+          ảnh hưởng nghiêm trọng đến an toàn mạng lưới Viettel trên toàn quốc.
+        </p>
+      </div>
+      <div></div>
+    </div>
+
+    <div class="vp-grid fade-up">
+      <div class="vp-card">
+        <div class="vp-icon">☀️</div>
+        <h3>Đánh Giá Thời Tiết Vùng Miền</h3>
+        <p>Phân tích tác động theo từng khu vực, xác định vị trí có nguy cơ cao nhất để ưu tiên bảo vệ trước mùa mưa bão 2020.</p>
+      </div>
+      <div class="vp-card">
+        <div class="vp-icon">🔋</div>
+        <h3>Phân Bổ Lại Nguồn Dự Phòng</h3>
+        <p>Quy hoạch lại Ắc quy và Máy phát điện (MFĐ) cho các vị trí trọng yếu UT1, UT2 theo chuẩn quy hoạch mới nhất.</p>
+      </div>
+      <div class="vp-card">
+        <div class="vp-icon">⚙️</div>
+        <h3>Phân Cấp Rõ Ràng</h3>
+        <p>Phân quyền minh bạch trong đề xuất và sử dụng thiết bị mới; TTKTKV, Viettel Tỉnh/TP phối hợp triển khai đồng bộ.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ HOW IT WORKS ═══════════════════════════════ -->
+<section class="how-it-works" id="hien-trang">
+  <div class="container">
+    <div class="hiw-header">
+      <div>
+        <div class="section-eyebrow">Phân Loại Trạm</div>
+        <h2 class="section-title">Cơ Chế Ưu Tiên Bảo Vệ</h2>
+        <p class="section-desc">
+          Hệ thống phân cấp 2 nhóm ưu tiên dựa trên tiêu chí: lịch sử mất điện do thời tiết
+          gây gián đoạn thông tin (GĐTT) năm 2019.
+        </p>
+      </div>
+      <div>
+        <div class="hiw-visual">
+          <div class="hiw-visual-title">Ma Trận Phân Loại</div>
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Nhóm</th>
+                <th>Loại Trạm</th>
+                <th>Tiêu Chí</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="group-label" rowspan="3">UT1 🥇</td>
+                <td>Tổng trạm Tỉnh</td>
+                <td rowspan="3">Lõi & Cột sống mạng lưới</td>
+              </tr>
+              <tr>
+                <td>Trạm Trục liên tỉnh</td>
+              </tr>
+              <tr>
+                <td>Tổng trạm Huyện</td>
+              </tr>
+              <tr>
+                <td class="group-label" rowspan="2">UT2 🥈</td>
+                <td>Trạm Ưu tiên KD</td>
+                <td rowspan="2">Trọng yếu cấp cơ sở</td>
+              </tr>
+              <tr>
+                <td>Trạm Đầu Ring</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="hiw-steps fade-up">
+      <div class="hiw-step">
+        <div class="hiw-num">1</div>
+        <div class="hiw-content">
+          <h4>Rà Soát Hiện Trạng Toàn Mạng</h4>
+          <p>Thu thập số liệu ắc quy (thời gian backup) và trạng thái máy phát điện cố định/lưu động tại tất cả trạm UT1 & UT2.</p>
+        </div>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-num">2</div>
+        <div class="hiw-content">
+          <h4>Phân Tích & Phân Loại Rủi Ro</h4>
+          <p>Xác định tủ "rất yếu" (&lt;2h), "yếu" (2-3h) và vị trí không thể lắp MFĐ cố định (trên mái, trong phố).</p>
+        </div>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-num">3</div>
+        <div class="hiw-content">
+          <h4>Triển Khai Giải Pháp Ngắn Hạn</h4>
+          <p>Dồn dịch ắc quy, điều chuyển MFĐ, lên kịch bản ƯCTT cho 86 vị trí đặc biệt. Deadline: 15/04/2020.</p>
+        </div>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-num">4</div>
+        <div class="hiw-content">
+          <h4>Đầu Tư Dài Hạn & Kiên Cố Hóa</h4>
+          <p>Giải ngân 227 MFĐ mới, cấp Lithium cho 653 vị trí, đốc thúc 34 tổ ắc quy 2019 – mục tiêu: 100% thông suốt mùa mưa bão 2020.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ DEMO / DATA ═══════════════════════════════ -->
+<section class="demo" id="giai-phap">
+  <div class="container">
+    <div class="section-eyebrow">Dữ Liệu Thực Tế</div>
+    <h2 class="section-title">Hiện Trạng Chi Tiết Nguồn Dự Phòng</h2>
+    <p class="section-desc">Dashboard số liệu real-time về tình trạng ắc quy và máy phát điện trên toàn mạng lưới ưu tiên.</p>
+
+    <div class="demo-grid fade-up">
+      <!-- Battery status UT1 -->
+      <div class="demo-card">
+        <div class="demo-card-title">🔋 Tình Trạng Ắc Quy — Nhóm UT1</div>
+        <div class="battery-viz">
+          <div class="bv-row">
+            <div class="bv-label"><span>Tổng trạm Tỉnh</span><strong>80% an toàn (≥4h)</strong></div>
+            <div class="bv-bar"><div class="bv-fill ok" style="width:80%"></div></div>
+          </div>
+          <div class="bv-row">
+            <div class="bv-label"><span>Trạm Trục</span><strong>61% an toàn (≥4h)</strong></div>
+            <div class="bv-bar"><div class="bv-fill warn" style="width:61%"></div></div>
+          </div>
+          <div class="bv-row">
+            <div class="bv-label"><span>Tổng trạm Huyện</span><strong style="color:#FF6B75">47% — BÁO ĐỘNG!</strong></div>
+            <div class="bv-bar"><div class="bv-fill danger" style="width:47%"></div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;font-size:12px;color:rgba(255,255,255,0.35);line-height:1.5">
+          ⚠ Tổng trạm Huyện: 306 tủ (15%) rất yếu &lt;2h | 386 tủ (19%) yếu 2–3h
+        </div>
+      </div>
+
+      <!-- Generator status UT1 -->
+      <div class="demo-card">
+        <div class="demo-card-title">⚡ Tình Trạng MFĐ — Nhóm UT1</div>
+        <div class="donut-row">
+          <div class="donut-item">
+            <svg class="donut-svg" width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="12"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#4ADE80" stroke-width="12"
+                stroke-dasharray="238.76 0" stroke-linecap="round"
+                transform="rotate(-90 50 50)"/>
+              <text x="50" y="55" text-anchor="middle" fill="white" font-size="18" font-weight="900" font-family="Barlow Condensed">100%</text>
+            </svg>
+            <div class="donut-label"><strong></strong>Tỉnh<br/>123/123</div>
+          </div>
+          <div class="donut-item">
+            <svg class="donut-svg" width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="12"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#FCD34D" stroke-width="12"
+                stroke-dasharray="214.88 23.88" stroke-linecap="round"
+                transform="rotate(-90 50 50)"/>
+              <text x="50" y="55" text-anchor="middle" fill="white" font-size="18" font-weight="900" font-family="Barlow Condensed">90%</text>
+            </svg>
+            <div class="donut-label"><strong></strong>Trục<br/>67/74</div>
+          </div>
+          <div class="donut-item">
+            <svg class="donut-svg" width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="12"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#60A5FA" stroke-width="12"
+                stroke-dasharray="217.27 21.49" stroke-linecap="round"
+                transform="rotate(-90 50 50)"/>
+              <text x="50" y="55" text-anchor="middle" fill="white" font-size="18" font-weight="900" font-family="Barlow Condensed">91%</text>
+            </svg>
+            <div class="donut-label"><strong></strong>Huyện<br/>824/903</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;font-size:12px;color:rgba(255,255,255,0.35);line-height:1.5">
+          ⚠ 79 vị trí dùng máy lưu động (trạm trên mái/trong phố)
+        </div>
+      </div>
+
+      <!-- UT2 stat -->
+      <div class="demo-card">
+        <div class="demo-card-title">📊 Tổng Quan Nhóm UT2</div>
+        <div class="stat-callout">
+          <div class="stat-big"><span>1.768</span></div>
+          <div class="stat-desc">Tổng vị trí UT2 (KD/Đầu Ring) bị gián đoạn thông tin do thời tiết 2019</div>
+          <div class="stat-badges">
+            <div class="stat-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#4ADE80"><circle cx="12" cy="12" r="10"/></svg>
+              1.110 vị trí đạt chuẩn ắc quy
+            </div>
+            <div class="stat-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#FCD34D"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/></svg>
+              653 cần cấp bổ sung khẩn cấp
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UT2 generator -->
+      <div class="demo-card">
+        <div class="demo-card-title">⚡ MFĐ Nhóm UT2</div>
+        <div class="battery-viz">
+          <div class="bv-row">
+            <div class="bv-label"><span>Đã có MFĐ cố định</span><strong>1.035 vị trí</strong></div>
+            <div class="bv-bar"><div class="bv-fill ok" style="width:58.5%"></div></div>
+          </div>
+          <div class="bv-row">
+            <div class="bv-label"><span>Chưa có MFĐ cố định</span><strong style="color:#FCD34D">733 vị trí</strong></div>
+            <div class="bv-bar"><div class="bv-fill danger" style="width:41.5%"></div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;font-size:12px;color:rgba(255,255,255,0.35);line-height:1.5">
+          Chi tiết: 276 trạm có quy hoạch cố định (chưa lắp) | 453 trạm quy hoạch lưu động | 4 trạm không dùng
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ TESTIMONIALS ═══════════════════════════════ -->
+<section class="testimonials" id="lo-trinh">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-eyebrow">Đề Xuất Giải Pháp</div>
+      <h2 class="section-title">Chiến Lược Thực Thi</h2>
+      <p class="section-desc">Phương án được đề xuất bởi các kỹ sư mạng lưới Viettel sau phân tích thực địa toàn quốc.</p>
+    </div>
+
+    <div class="testi-grid fade-up">
+      <div class="testi-card">
+        <div class="testi-quote">"</div>
+        <div class="testi-text">
+          Ngắn hạn: Dồn dịch, thay thế bình hỏng phối hợp TTKTKV 1,2,3.
+          Dài hạn: Đầu tư khẩn cấp 76 tủ Tỉnh/Trục và 692 tủ Huyện còn yếu dưới 3h.
+        </div>
+        <div class="testi-author">
+          <div class="testi-avatar">🔋</div>
+          <div>
+            <div class="testi-name">Giải pháp Ắc quy — UT1</div>
+            <div class="testi-role">Đề xuất từ Ban Kỹ thuật Mạng lưới</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-quote">"</div>
+        <div class="testi-text">
+          Kịch bản ƯCTT riêng cho 86 vị trí không thể đặt MFĐ cố định (trạm trên mái, trong phố).
+          Viettel Tỉnh/TP & TTKTKV lên phương án ứng cứu thông tin độc lập.
+        </div>
+        <div class="testi-author">
+          <div class="testi-avatar">⚡</div>
+          <div>
+            <div class="testi-name">Giải pháp MFĐ — UT1</div>
+            <div class="testi-role">Phòng An toàn Mạng lưới</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="testi-quote">"</div>
+        <div class="testi-text">
+          Điều chuyển MFĐ cho 276 trạm có mặt bằng nhưng chưa có máy (xong trước 15/04/2020).
+          Đẩy nhanh giải ngân 227 MFĐ mới và cấp Lithium cho 653 vị trí UT2 chưa đạt chuẩn.
+        </div>
+        <div class="testi-author">
+          <div class="testi-avatar">🚛</div>
+          <div>
+            <div class="testi-name">Giải pháp Tổng thể — UT2</div>
+            <div class="testi-role">TTKTTC & Viettel Tỉnh/TP</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ PRICING / INVESTMENT ═══════════════════════════════ -->
+<section class="pricing" id="dau-tu">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-eyebrow">Ma Trận Đầu Tư</div>
+      <h2 class="section-title">Phân Bổ Nguồn Lực Theo Ưu Tiên</h2>
+      <p class="section-desc">Ba gói hành động tương ứng với từng nhóm ưu tiên và timeline triển khai.</p>
+    </div>
+
+    <div class="pricing-grid fade-up">
+      <div class="pricing-card">
+        <div class="pricing-tier">Ngắn Hạn</div>
+        <h3>Hành Động Tức Thì</h3>
+        <div class="price">Q1<span>/2020</span></div>
+        <div class="price-unit">Deadline: 15 tháng 4, 2020</div>
+        <ul class="pricing-features">
+          <li>Dồn dịch ắc quy từ tủ tốt sang yếu</li>
+          <li>Thay thế bình hỏng tại UT1 (TTKTKV 1,2,3)</li>
+          <li>Điều chuyển MFĐ lưu động cho 276 trạm UT2</li>
+          <li>Tái sử dụng ắc quy cũ còn tốt</li>
+          <li>Lên kịch bản ƯCTT cho 86 vị trí đặc biệt</li>
+        </ul>
+        <a href="#lien-he" class="btn-outline" style="color:var(--charcoal);border-color:rgba(0,0,0,0.2)">Xem Chi Tiết</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="featured-badge">🎯 Ưu Tiên Cao Nhất</div>
+        <div class="pricing-tier">Trung Hạn</div>
+        <h3>Dự Án 2019–2020</h3>
+        <div class="price">Q2<span>/2020</span></div>
+        <div class="price-unit">Đang triển khai & chờ thầu</div>
+        <ul class="pricing-features">
+          <li>Bổ sung 34 tổ 2V500Ah cho Lớp Trục (17/76 tủ yếu)</li>
+          <li>Đốc thúc thầu 34 tổ ắc quy dự án 2019</li>
+          <li>Giải ngân 227 MFĐ mới cho năm 2020</li>
+          <li>Đề xuất đầu tư khẩn cấp khắc phục 768 tủ nguồn yếu</li>
+          <li>TTKTTC đẩy nhanh tiến độ đầu tư</li>
+        </ul>
+        <a href="#lien-he" class="btn-primary">Triển Khai Ngay →</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-tier">Dài Hạn</div>
+        <h3>Kiên Cố Hóa Toàn Diện</h3>
+        <div class="price">2020<span>+</span></div>
+        <div class="price-unit">Mục tiêu 100% mùa mưa bão</div>
+        <ul class="pricing-features">
+          <li>Cấp ắc quy Lithium (Lib) cho 653 vị trí UT2</li>
+          <li>76 tủ Tỉnh/Trục (&lt;3h) đạt chuẩn quy hoạch</li>
+          <li>692 tủ Huyện (&lt;3h) kiên cố toàn bộ</li>
+          <li>Ưu tiên phân bổ theo đúng Quy hoạch</li>
+          <li>Đảm bảo thông suốt 100% mùa mưa bão 2020</li>
+        </ul>
+        <a href="#lien-he" class="btn-outline" style="color:var(--charcoal);border-color:rgba(0,0,0,0.2)">Xem Chi Tiết</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ FAQ ═══════════════════════════════ -->
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="text-center">
+      <div class="section-eyebrow">Câu Hỏi Thường Gặp</div>
+      <h2 class="section-title">Giải Đáp Thắc Mắc Kỹ Thuật</h2>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Tiêu chí nào xác định trạm được đưa vào nhóm UT1 hay UT2?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Tiêu chí chính là lịch sử mất điện do nắng nóng/mưa bão 2019 gây gián đoạn thông tin (GĐTT).
+          UT1 bao gồm Lõi & Cột sống mạng (Tổng trạm Tỉnh, Trục liên tỉnh, Tổng trạm Huyện).
+          UT2 gồm Trạm Ưu tiên KD và Trạm Đầu Ring — tập trung vào các vị trí bị ảnh hưởng thực tế.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Tại sao Tổng trạm Huyện bị đánh giá "Báo động" dù vẫn đạt 47%?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Ngưỡng an toàn theo quy hoạch là backup ≥4h. Với 47% đạt chuẩn, nghĩa là hơn 53% tủ chỉ backup &lt;4h,
+          trong đó 306 tủ (15%) dưới 2h — không đủ thời gian ứng cứu khi mất điện kéo dài do bão.
+          Đây là rủi ro nghiêm trọng với hạ tầng cấp Huyện.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          86 vị trí không thể lắp MFĐ cố định sẽ được xử lý thế nào?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Các vị trí này (trạm trên mái, trong phố, vướng mặt bằng) sẽ được Viettel Tỉnh/TP và TTKTKV
+          lên phương án Ứng cứu thông tin (ƯCTT) riêng — bao gồm MFĐ lưu động, xe ứng cứu và
+          quy trình triển khai khẩn cấp khi có sự cố thời tiết.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Tại sao chọn Ắc quy Lithium (Lib) cho 653 vị trí UT2 dài hạn?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Ắc quy Lithium có tuổi thọ cao hơn (chu kỳ sạc gấp 3-5 lần), tỷ lệ tự xả thấp,
+          hiệu suất ổn định ở nhiệt độ cao — phù hợp với điều kiện nắng nóng đặc thù. Mặc dù chi phí
+          đầu tư ban đầu cao hơn, TCO (Total Cost of Ownership) thấp hơn đáng kể về dài hạn.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Deadline 15/04/2020 cho nhóm UT2 có ý nghĩa gì?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          15/04 là thời điểm trước khi mùa nắng nóng bắt đầu (tháng 5). Hoàn thành điều chuyển MFĐ
+          cho 276 trạm UT2 có mặt bằng nhưng chưa có máy trước ngày này đảm bảo mạng lưới
+          sẵn sàng đối phó với thời tiết khắc nghiệt từ tháng 5 đến tháng 11.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Vai trò của TTKTTC và Viettel Tỉnh/TP trong kế hoạch này?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          TTKTTC chịu trách nhiệm đẩy nhanh tiến độ đầu tư, giải ngân lô 227 MFĐ mới và
+          điều phối tổng thể. Viettel Tỉnh/TP & TTKTKV phụ trách triển khai thực địa: dồn dịch ắc quy,
+          điều chuyển thiết bị và lên phương án ƯCTT theo từng địa phương.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ CTA ═══════════════════════════════ -->
+<section class="cta-section" id="lien-he">
+  <div class="cta-inner">
+    <h2>Kiên Cố Hóa Mạng Lưới —<br/>Đảm Bảo 100% Thông Suốt</h2>
+    <p>
+      Mục tiêu cốt lõi: Bảo vệ hạ tầng viễn thông Viettel trước mọi thách thức thời tiết.
+      Hành động ngay hôm nay để sẵn sàng cho mùa mưa bão 2020.
+    </p>
+    <div class="cta-buttons">
+      <a href="#giai-phap" class="btn-white">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Xem Kế Hoạch Chi Tiết
+      </a>
+      <a href="#hien-trang" class="btn-ghost-white">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        Dashboard Hiện Trạng
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand-name">
+          <div style="width:32px;height:32px;background:var(--red);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:900;color:#fff;font-size:15px">V</div>
+          VIETTEL<span class="dot">.</span>
+        </div>
+        <p class="footer-brand-desc">
+          Tập đoàn Công nghiệp – Viễn thông Quân đội Viettel. Hạ tầng mạng lưới viễn thông
+          phủ sóng toàn quốc, phục vụ hàng triệu khách hàng.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Nội Dung</h4>
+        <ul>
+          <li><a href="#boi-canh">Bối Cảnh 2019</a></li>
+          <li><a href="#muc-tieu">Mục Đích & Yêu Cầu</a></li>
+          <li><a href="#hien-trang">Hiện Trạng Mạng</a></li>
+          <li><a href="#giai-phap">Dữ Liệu & Phân Tích</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Giải Pháp</h4>
+        <ul>
+          <li><a href="#lo-trinh">Chiến Lược UT1</a></li>
+          <li><a href="#lo-trinh">Chiến Lược UT2</a></li>
+          <li><a href="#dau-tu">Ma Trận Đầu Tư</a></li>
+          <li><a href="#faq">FAQ Kỹ Thuật</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Liên Hệ</h4>
+        <ul>
+          <li><a href="#">Ban Kỹ thuật Mạng lưới</a></li>
+          <li><a href="#">TTKTTC</a></li>
+          <li><a href="#">Phòng An toàn Mạng</a></li>
+          <li><a href="#">viettel.com.vn</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>
+        © 2020 <span class="viettel-flag">🇻🇳 Viettel Group</span> — Báo cáo nội bộ kỹ thuật hạ tầng
+      </div>
+      <div style="display:flex;gap:24px">
+        <a href="#">Chính sách bảo mật</a>
+        <a href="#">Điều khoản sử dụng</a>
+        <a href="#hero">↑ Lên đầu trang</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ─── Navigation toggle ───
+  function toggleNav() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+
+  // ─── FAQ accordion ───
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // ─── Scroll fade-in ───
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ─── Nav active link highlight ───
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const sections = document.querySelectorAll('section[id], div[id]');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current
+        ? 'var(--red-light)' : '';
+    });
+  });
+
+  // ─── Animate bars on scroll ───
+  const barObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.bv-fill').forEach(bar => {
+          const w = bar.style.width;
+          bar.style.width = '0';
+          setTimeout(() => { bar.style.width = w; }, 100);
+        });
+        barObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.battery-viz').forEach(el => barObserver.observe(el));
+</script>
+</body>
+</html>
